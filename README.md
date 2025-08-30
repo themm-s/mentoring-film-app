@@ -1,87 +1,124 @@
-# Welcome to React Router!
+# 🎬 Мой Киносалон (Movie Lounge)
 
-A modern, production-ready template for building full-stack React applications using React Router.
+Веб-приложение для поиска информации о фильмах и управления вашими личными списками: "Хочу посмотреть" и "Уже посмотрел". Все ваши данные сохраняются в браузере.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+## ✨ Возможности
 
-## Features
+*   **🔍 Поиск фильмов:** Интеграция с OMDb API для поиска по названию. (Debounce)
+*   **🎭 Детальная информация:** Просмотр полной информации о фильме: постер, описание, актёрский состав, рейтинги.
+*   **📋 Личные списки:**
+    *   Добавление фильмов в список "Хочу посмотреть" (Watchlist).
+    *   Перенос фильмов в список "Уже посмотрел" (Watched).
+    *   Удаление фильмов из любых списков.
+*   **💾 Сохранение данных:** Ваши списки сохраняются в локальном хранилище браузера (localStorage) и не пропадают после перезагрузки страницы.
+*   **🧭 Навигация:** Удобная навигация между страницами с помощью React Router.
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+## 🛠️ Стек технологий
 
-## Getting Started
+*   **React 19** (Функциональные компоненты, хуки)
+*   **Typescript**
+*   **React Router v7** (для навигации)
+*   **LocalStorage API** (для сохранения данных пользователя)
+*   **SCSS Modules** (для стилизации и изоляции стилей)
+*   **Fetch API** (для запросов к OMDb API)
+> По желанию * **React Query**
 
-### Installation
+## 📋 Функциональные требования
 
-Install the dependencies:
+### 1. Страницы и маршрутизация
 
-```bash
-npm install
-```
+Приложение должно состоять из трёх основных страниц:
+*   **Главная (`/`):** Страница-приветствие с кратким описанием возможностей приложения.
+*   **Поиск (`/search`):** Страница с поисковой строкой и выводом результатов.
+*   **Мой список (`/list`):** Страница для управления двумя списками фильмов.
 
-### Development
+### 2. Поиск и отображение фильмов
 
-Start the development server with HMR:
+*   На странице `/search` должна быть форма с полем ввода и кнопкой "Найти".
+*   При отправке формы выполняется запрос к API: `https://www.omdbapi.com/?apikey=[API_KEY]&s=[query]`.
+*   Результаты поиска (массив фильмов) отображаются в виде сетки карточек.
+*   Каждая карточка в результатах поиска должна отображать:
+    *   Постер (или заглушку, если постера нет)
+    *   Название фильма
+    *   Год выхода
+*   Пока данные грузятся, должен отображаться индикатор загрузки (например, "Загружаем...").
+*   Если по запросу ничего не найдено, должно выводиться соответствующее сообщение.
 
-```bash
-npm run dev
-```
+### 3. Детали фильма
 
-Your application will be available at `http://localhost:5173`.
+*   При клике на карточку фильма в результатах поиска должно открываться модальное окно с подробной информацией.
+*   Для получения полной информации выполняется второй запрос к API: `https://www.omdbapi.com/?apikey=[API_KEY]&i=[imdbID]`.
+*   В модальном окне должна отображаться информация:
+    *   Постер
+    *   Название (Title)
+    *   Год (Year)
+    *   Рейтинг IMDB (imdbRating)
+    *   Время (Runtime)
+    *   Жанр (Genre)
+    *   Описание (Plot)
+    *   Актёры (Actors)
+    *   Режиссёр (Director)
+*   В модальном окне должны быть две кнопки:
+    *   `+ Хочу посмотреть` (добавляет в Watchlist)
+    *   `+ Уже посмотрел` (добавляет в Watched)
+*   Если фильм уже в одном из списков, соответствующая кнопка должна стать неактивной (или менять текст, например, на "В списке!").
 
-## Building for Production
+### 4. Управление состоянием списков
 
-Create a production build:
+*   Приложение должно хранить два основных массива в состоянии:
+    *   `watchlist` — массив объектов фильмов, которые пользователь хочет посмотреть.
+    *   `watched` — массив объектов фильмов, которые пользователь уже посмотрел.
+*   Должны быть реализованы функции для:
+    *   `addMovieToWatchlist(movie)` — добавление фильма в "Хочу посмотреть".
+    *   `moveMovieToWatched(movie)` — перемещение фильма из "Хочу посмотреть" в "Уже посмотрел" (или прямое добавление в "Уже посмотрел").
+    *   `removeMovieFromList(movie, listType)` — удаление фильма из указанного списка.
+*   Состояние списков должно сохраняться в `localStorage` и восстанавливаться при перезагрузке приложения.
 
-```bash
-npm run build
-```
+### 5. Страница "Мой список"
 
-## Deployment
+*   На странице `/list` должно быть две секции (или табы): "Хочу посмотреть" и "Уже посмотрел".
+*   В каждой секции отображается соответствующий список фильмов в виде карточек.
+*   Карточка в списке должна отображать:
+    *   Постер
+    *   Название
+    *   Год
+    *   Для списка "Уже посмотрел" — также рейтинг IMDB.
+*   В карточке каждого фильма в списке должна быть кнопка "Удалить" (иконка крестика или корзины).
+*   Для фильмов в списке "Хочу посмотреть" должна быть кнопка "Отметить просмотренным", которая перемещает фильм в другой список.
 
-### Docker Deployment
+## 🚀 Инструкция по запуску
 
-To build and run using Docker:
+1.  **Клонируйте репозиторий и установите зависимости:**
+    ```bash
+    git clone <your-repo-url>
+    cd movie-lounge
+    npm install
+    ```
 
-```bash
-docker build -t my-app .
+2.  **Получите API-ключ OMDb:**
+    *   Перейдите на [OMDb API](http://www.omdbapi.com/apikey.aspx).
+    *   Зарегистрируйтесь и получите бесплатный ключ (API Key).
 
-# Run the container
-docker run -p 3000:3000 my-app
-```
+3.  **Создайте файл окружения:**
+    *   В корне проекта создайте файл `.env`.
+    *   Добавьте в него ваш ключ:
+    ```env
+    REACT_APP_OMDB_API_KEY=your_unique_api_key_here
+    ```
 
-The containerized application can be deployed to any platform that supports Docker, including:
+4.  **Запустите приложение:**
+    ```bash
+    npm start
+    ```
+    Приложение откроется в браузере по адресу [http://localhost:3000](http://localhost:3000).
 
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
+## ✅ Критерии успешного выполнения
 
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+*   [ ] Приложение запускается без ошибок.
+*   [ ] Реализована навигация между тремя страницами.
+*   [ ] Поиск фильмов работает, результаты отображаются (Не блокируется UI интерфейс).
+*   [ ] Модальное окно с деталями о фильме открывается по клику на карточку.
+*   [ ] Фильмы можно добавлять в оба списка.
+*   [ ] Состояние списков сохраняется между перезагрузками страницы.
+*   [ ] На странице "Мой список" можно просматривать, перемещать и удалять фильмы.
+*   [ ] Интерфейс интуитивно понятен и адекватно реагирует на действия пользователя (состояния загрузки, ошибки, пр.).
